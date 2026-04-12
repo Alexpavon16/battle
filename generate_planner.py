@@ -1454,114 +1454,91 @@ def generate_cover(output_path: str = 'output/pflege_planer_cover.pdf') -> str:
 # ─────────────────────────────────────────────────────────────
 # QUICK SELF-TEST
 # ─────────────────────────────────────────────────────────────
-if __name__ == '__main__':
+def _run_tests():
+    """Render small per-section PDFs to output/test_*.pdf for visual QA."""
+    print('\nRunning visual QA tests …')
+    os.makedirs('output', exist_ok=True)
+
+    tests = {
+        'output/test_frontmatter.pdf': lambda c: [
+            page_title(c),           c.showPage(),
+            page_personal_data(c, 2), c.showPage(),
+            page_instructions(c, 3), c.showPage(),
+        ],
+        'output/test_weekly.pdf': lambda c: [
+            page_weekly_left(c, 4),  c.showPage(),
+            page_weekly_right(c, 5), c.showPage(),
+        ],
+        'output/test_backmatter.pdf': lambda c: [
+            page_training(c, 124), c.showPage(),
+            page_phone(c, 130),    c.showPage(),
+            page_notes(c, 132, 'lines'), c.showPage(),
+            page_notes(c, 133, 'dots'),  c.showPage(),
+        ],
+    }
+
+    for path, builder in tests.items():
+        cv = rl_canvas.Canvas(path, pagesize=(W, H))
+        builder(cv)
+        cv.save()
+        print(f'  ✓  {path}')
+    print('QA tests done.')
+
+
+def main():
+    import argparse
+    parser = argparse.ArgumentParser(
+        description='Pflege Planer — Amazon KDP generator')
+    parser.add_argument('--test', action='store_true',
+                        help='Render per-section QA PDFs instead of full book')
+    parser.add_argument('--interior-only', action='store_true',
+                        help='Generate only the interior PDF')
+    parser.add_argument('--cover-only', action='store_true',
+                        help='Generate only the cover PDF')
+    args = parser.parse_args()
+
     print('=' * 60)
-    print('Pflege Planer — KDP Generator  (full interior)')
+    print('Pflege Planer — Amazon KDP Generator')
+    print('Undated German Nursing Planner · 6×9" · 140 pages')
     print('=' * 60)
+
     setup_fonts()
     os.makedirs('output', exist_ok=True)
 
-    # ── FULL INTERIOR ─────────────────────────────────────────
-    generate_interior()
+    if args.test:
+        _run_tests()
+        return
 
-    # ── FULL COVER ────────────────────────────────────────────
-    generate_cover()
+    if args.cover_only:
+        generate_cover()
+    elif args.interior_only:
+        generate_interior()
+    else:
+        generate_interior()
+        generate_cover()
+
     print()
+    print('─' * 60)
+    print('Files ready for KDP upload:')
+    interior = 'output/pflege_planer_interior.pdf'
+    cover    = 'output/pflege_planer_cover.pdf'
+    if os.path.exists(interior):
+        sz = os.path.getsize(interior) / 1024
+        print(f'  Interior : {interior}  ({sz:.0f} KB)')
+        print(f'             6" × 9" · {TOTAL_PAGES} pages · color interior')
+    if os.path.exists(cover):
+        sz = os.path.getsize(cover) / 1024
+        print(f'  Cover    : {cover}  ({sz:.0f} KB)')
+        print(f'             {COVER_W_IN:.4f}" × {COVER_H_IN:.4f}"'
+              f' · spine {SPINE_W * 25.4:.2f} mm')
+    print()
+    print('KDP upload checklist:')
+    print('  1. kdp.amazon.com → Paperback → Manuscript → Upload interior PDF')
+    print('  2. Paperback → Cover → Upload cover PDF  (full wrap)')
+    print('  3. Verify spine width matches KDP cover calculator')
+    print(f'     Spine formula: {TOTAL_PAGES} pages × 0.002347" = {SPINE_W:.4f}"')
+    print('─' * 60)
 
-    # ── back-matter test ─────────────────────────────────────
-    out = 'output/test_backmatter.pdf'
-    c = rl_canvas.Canvas(out, pagesize=(W, H))
-    page_training(c, 124)
-    c.showPage()
-    page_phone(c, 130)
-    c.showPage()
-    page_notes(c, 132, 'lines')
-    c.showPage()
-    page_notes(c, 133, 'dots')
-    c.showPage()
-    c.save()
-    print(f'Back-matter PDF  → {out}')
 
-    # ── weekly spread test ────────────────────────────────────
-    out = 'output/test_weekly.pdf'
-    c = rl_canvas.Canvas(out, pagesize=(W, H))
-    # page 4 = verso (even) → left page of first weekly spread
-    page_weekly_left(c, 4)
-    c.showPage()
-    # page 5 = recto (odd) → right page
-    page_weekly_right(c, 5)
-    c.showPage()
-    c.save()
-    print(f'Weekly spread PDF → {out}')
-
-    # ── front-matter (kept for regression) ───────────────────
-    out = 'output/test_frontmatter.pdf'
-    c = rl_canvas.Canvas(out, pagesize=(W, H))
-
-    # Page 1 – title
-    page_title(c)
-    c.showPage()
-
-    # Page 2 – personal data
-    page_personal_data(c, 2)
-    c.showPage()
-
-    # Page 3 – instructions
-    page_instructions(c, 3)
-    c.showPage()
-
-    c.save()
-    print(f'Front-matter PDF saved → {out}')
-    print('Front-matter OK ✓')
-
-    # ── also keep the primitives test below ──────────────────
-    out = 'output/test_primitives.pdf'
-    c = rl_canvas.Canvas(out, pagesize=(W, H))
-
-    draw_background(c)
-
-    lm, rm = margins(1)
-    cw = W - lm - rm
-
-    # section header
-    draw_section_header(c, lm, H - M_TOP - 0.42*inch, cw, 0.42*inch,
-                        'Patientenliste dieser Woche',
-                        bg=MAUVE, size=11,
-                        icon_fn=lambda c2, cx2, cy2: draw_heart(c2, cx2, cy2, 10, PINK_D))
-
-    # table
-    col_w = [1.0*inch, 0.55*inch, 1.35*inch, cw - 2.9*inch]
-    hdrs  = ['Patient', 'Zi.', 'Diagnose /\nSchwerpunkt', 'Bes. Hinweise']
-    bot = draw_table(c, lm, H - M_TOP - 0.50*inch,
-                     col_w, 0.31*inch, hdrs, 8,
-                     head_bg=HEAD_BG_M, border_color=MAUVE_D)
-
-    # checkboxes strip
-    y = bot - 0.4*inch
-    draw_section_header(c, lm, y, cw, 0.36*inch, 'Wichtige Aufgaben', bg=PINK, size=10)
-    y -= 0.44*inch
-    for i in range(5):
-        draw_checkbox(c, lm + 0.05*inch, y - 8)
-        draw_writing_line(c, lm + 0.28*inch, y, cw - 0.28*inch)
-        y -= 0.26*inch
-
-    # icons row
-    y -= 0.2*inch
-    draw_heart   (c, lm + 0.3*inch,  y, 12, PINK)
-    draw_cross   (c, lm + 0.8*inch,  y, 11, MAUVE_D)
-    draw_diamond (c, lm + 1.3*inch,  y,  9, BEIGE)
-    draw_circle_dot(c, lm + 1.7*inch, y, 3, PINK_D)
-
-    # script label
-    draw_script_label(c, lm, y - 0.55*inch, 'Notizen', size=20, color=DARK)
-
-    # writing lines
-    y -= 0.9*inch
-    for _ in range(8):
-        draw_writing_line(c, lm, y, cw)
-        y -= 0.28*inch
-
-    c.showPage()
-    c.save()
-    print(f'\nTest PDF saved → {out}')
-    print('Primitives OK ✓')
+if __name__ == '__main__':
+    main()
