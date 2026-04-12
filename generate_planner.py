@@ -626,16 +626,266 @@ def page_instructions(c, page_num):
 
 
 # ─────────────────────────────────────────────────────────────
+# 8. WEEKLY MODULE  (2-page spread)
+# ─────────────────────────────────────────────────────────────
+
+_DAYS = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag',
+         'Freitag', 'Samstag', 'Sonntag']
+
+
+def page_weekly_left(c, page_num):
+    """
+    Verso / even page — Schichtplan (shift planning).
+
+    Columns: Tag | Frühdienst | Spätdienst | Nachtdienst | Stunden | Bemerkungen
+    Rows:    Montag … Sonntag  (Sat+Sun tinted WEEKEND)
+    Bottom:  Stunden-Gesamt & Wochenziel fields
+    """
+    draw_background(c)
+    lm, rm = margins(page_num)
+    cw = W - lm - rm
+
+    # ── decorative "Woche:" header ────────────────────────────
+    hdr_h = 0.44 * inch
+    hdr_y = H - M_TOP - hdr_h
+
+    c.setFillColor(PINK)
+    c.roundRect(lm, hdr_y, cw, hdr_h, 5, fill=1, stroke=0)
+
+    # cross icons inside band
+    draw_cross(c, lm + 0.18 * inch,  hdr_y + hdr_h / 2, 10, HexColor('#F0D8D8'))
+    draw_cross(c, lm + cw - 0.30 * inch, hdr_y + hdr_h / 2, 10, HexColor('#F0D8D8'))
+
+    # "Woche:" in Pacifico
+    c.setFillColor(DARK)
+    c.setFont(SCRIPT, 17)
+    woche_w = c.stringWidth('Woche: ', SCRIPT, 17)
+    c.drawString(lm + 0.38 * inch, hdr_y + 0.11 * inch, 'Woche:')
+
+    # underline for filling in
+    c.setStrokeColor(HexColor('#D4A8A8'))
+    c.setLineWidth(1.0)
+    line_x0 = lm + 0.38 * inch + woche_w
+    c.line(line_x0, hdr_y + 0.13 * inch,
+           lm + cw - 0.42 * inch, hdr_y + 0.13 * inch)
+
+    # ── section label ─────────────────────────────────────────
+    lbl_y = hdr_y - 0.21 * inch
+    c.setFillColor(MAUVE_D)
+    c.setFont(SANS_B, 8)
+    c.drawString(lm, lbl_y, 'SCHICHTPLAN')
+    lbl_w = c.stringWidth('SCHICHTPLAN', SANS_B, 8)
+    draw_rule(c, lm + lbl_w + 4, lbl_y + 3,
+              lm + cw, color=MAUVE_D, width=0.4)
+
+    # ── shift table ───────────────────────────────────────────
+    # col widths must sum to cw exactly
+    fixed = 0.68 + 0.74 + 0.74 + 0.82 + 0.52   # inches
+    rem   = cw / inch - fixed                    # remainder → Bemerkungen
+    col_w = [x * inch for x in
+             [0.68, 0.74, 0.74, 0.82, 0.52, rem]]
+
+    headers = ['Tag',
+               'Früh-\ndienst',
+               'Spät-\ndienst',
+               'Nacht-\ndienst',
+               'Std.',
+               'Bemerkungen']
+
+    table_top = lbl_y - 0.10 * inch
+    row_h     = 0.445 * inch
+
+    # draw header manually (need day labels in first column)
+    hh = row_h * 0.75
+    hy = table_top - hh
+    c.setFillColor(HEAD_BG)
+    c.rect(lm, hy, sum(col_w), hh, fill=1, stroke=0)
+
+    # header text
+    cx = lm
+    for ci, (hdr, cw_) in enumerate(zip(headers, col_w)):
+        c.setFillColor(DARK)
+        c.setFont(SANS_B, 7)
+        parts = hdr.split('\n')
+        if len(parts) == 2:
+            c.drawCentredString(cx + cw_ / 2, hy + hh * 0.60, parts[0])
+            c.drawCentredString(cx + cw_ / 2, hy + hh * 0.15, parts[1])
+        else:
+            c.drawCentredString(cx + cw_ / 2, hy + (hh - 7) / 2, hdr)
+        if ci < len(col_w) - 1:
+            c.setStrokeColor(PINK_D)
+            c.setLineWidth(0.3)
+            c.line(cx + cw_, table_top, cx + cw_, hy)
+        cx += cw_
+
+    # outer top + header bottom borders
+    c.setStrokeColor(PINK_D)
+    c.setLineWidth(0.8)
+    c.line(lm, table_top, lm + sum(col_w), table_top)
+    c.setLineWidth(0.8)
+    c.line(lm, hy, lm + sum(col_w), hy)
+
+    # ── day rows ─────────────────────────────────────────────
+    cur_y = hy
+    for ri, day in enumerate(_DAYS):
+        row_top = cur_y
+        row_bot = cur_y - row_h
+        is_weekend = ri >= 5
+
+        c.setFillColor(WEEKEND if is_weekend else (ROW_ALT if ri % 2 == 0 else BG))
+        c.rect(lm, row_bot, sum(col_w), row_h, fill=1, stroke=0)
+
+        # day name in first column
+        c.setFillColor(MAUVE_D if is_weekend else DARK)
+        c.setFont(SANS_B if is_weekend else SANS, 8)
+        c.drawString(lm + 3, row_bot + (row_h - 8) / 2, day)
+
+        # vertical separators
+        cx = lm
+        for ci, cw_ in enumerate(col_w):
+            if ci > 0:
+                c.setStrokeColor(LIGHT)
+                c.setLineWidth(0.3)
+                c.line(cx, row_top, cx, row_bot)
+            cx += cw_
+
+        # horizontal bottom rule
+        c.setStrokeColor(PINK_D)
+        c.setLineWidth(0.3 if not is_weekend else 0.5)
+        c.line(lm, row_bot, lm + sum(col_w), row_bot)
+
+        cur_y = row_bot
+
+    # outer side borders
+    c.setStrokeColor(PINK_D)
+    c.setLineWidth(0.8)
+    c.line(lm,              table_top, lm,              cur_y)
+    c.line(lm + sum(col_w), table_top, lm + sum(col_w), cur_y)
+
+    # ── summary strip ─────────────────────────────────────────
+    sy = cur_y - 0.18 * inch
+    c.setFillColor(MAUVE_D)
+    c.setFont(SANS_B, 8)
+    c.drawString(lm, sy, 'Stunden-Gesamt:')
+    sw = c.stringWidth('Stunden-Gesamt:', SANS_B, 8)
+    # small box
+    bx = lm + sw + 4
+    c.setFillColor(white)
+    c.setStrokeColor(PINK_D)
+    c.setLineWidth(0.5)
+    c.roundRect(bx, sy - 2, 0.65 * inch, 0.20 * inch, 2, fill=1, stroke=1)
+
+    c.drawString(lm + 2.1 * inch, sy, 'Wochenziel:')
+    ww = c.stringWidth('Wochenziel:', SANS_B, 8)
+    c.roundRect(lm + 2.1 * inch + ww + 4, sy - 2,
+                0.65 * inch, 0.20 * inch, 2, fill=1, stroke=1)
+
+
+def page_weekly_right(c, page_num):
+    """
+    Recto / odd page — Patientenliste + Wichtige Aufgaben + Notizen.
+    """
+    draw_background(c)
+    lm, rm = margins(page_num)
+    cw = W - lm - rm
+
+    cur_y = H - M_TOP
+
+    # ════════════════════════════════════════════════════════
+    # BLOCK 1 — Patientenliste
+    # ════════════════════════════════════════════════════════
+    hdr_h = 0.36 * inch
+    draw_section_header(c, lm, cur_y - hdr_h, cw, hdr_h,
+                        'Patientenliste dieser Woche',
+                        bg=MAUVE, size=10.5,
+                        icon_fn=lambda c2, cx2, cy2: draw_heart(c2, cx2, cy2, 10, MAUVE_D))
+    cur_y -= hdr_h + 0.04 * inch
+
+    # patient table
+    pat_col_w = [
+        1.00 * inch,   # Patient
+        0.52 * inch,   # Zi.
+        1.38 * inch,   # Diagnose / Schwerpunkt
+        cw - (1.00 + 0.52 + 1.38) * inch,   # Bes. Hinweise
+    ]
+    pat_hdrs = ['Patient', 'Zi.', 'Diagnose /\nSchwerpunkt', 'Bes. Hinweise']
+
+    cur_y = draw_table(c, lm, cur_y,
+                       pat_col_w, 0.30 * inch,
+                       pat_hdrs, 8,
+                       head_bg=HEAD_BG_M,
+                       border_color=MAUVE_D,
+                       head_size=7.5, body_size=8,
+                       head_height=0.37 * inch)
+
+    cur_y -= 0.14 * inch
+
+    # ════════════════════════════════════════════════════════
+    # BLOCK 2 — Wichtige Aufgaben
+    # ════════════════════════════════════════════════════════
+    hdr_h = 0.34 * inch
+    draw_section_header(c, lm, cur_y - hdr_h, cw, hdr_h,
+                        'Wichtige Aufgaben',
+                        bg=PINK, size=10.5,
+                        icon_fn=lambda c2, cx2, cy2: draw_diamond(c2, cx2, cy2, 7, PINK_D))
+    cur_y -= hdr_h + 0.10 * inch
+
+    # 7 checkboxes with writing lines
+    cb_size = 8
+    for _ in range(7):
+        draw_checkbox(c, lm + 0.04 * inch, cur_y - cb_size)
+        draw_writing_line(c, lm + 0.26 * inch, cur_y - cb_size / 2,
+                          cw - 0.26 * inch)
+        cur_y -= 0.245 * inch
+
+    cur_y -= 0.10 * inch
+
+    # ════════════════════════════════════════════════════════
+    # BLOCK 3 — Notizen
+    # ════════════════════════════════════════════════════════
+    hdr_h = 0.34 * inch
+    # beige box header with script font
+    c.setFillColor(BEIGE)
+    c.setStrokeColor(PINK_D)
+    c.setLineWidth(0.6)
+    c.roundRect(lm, cur_y - hdr_h, cw, hdr_h, 5, fill=1, stroke=1)
+    c.setFillColor(DARK)
+    c.setFont(SCRIPT, 15)
+    c.drawString(lm + 0.14 * inch, cur_y - hdr_h + 0.07 * inch, 'Notizen')
+
+    cur_y -= hdr_h + 0.14 * inch
+
+    # writing lines until bottom margin
+    line_sp = 0.265 * inch
+    while cur_y - line_sp > M_BOT + 0.05 * inch:
+        draw_writing_line(c, lm, cur_y, cw)
+        cur_y -= line_sp
+
+
+# ─────────────────────────────────────────────────────────────
 # QUICK SELF-TEST
 # ─────────────────────────────────────────────────────────────
 if __name__ == '__main__':
     print('=' * 60)
-    print('Pflege Planer — KDP Generator  (front-matter test)')
+    print('Pflege Planer — KDP Generator  (weekly module test)')
     print('=' * 60)
     setup_fonts()
-
-    out = 'output/test_frontmatter.pdf'
     os.makedirs('output', exist_ok=True)
+
+    # ── weekly spread test ────────────────────────────────────
+    out = 'output/test_weekly.pdf'
+    c = rl_canvas.Canvas(out, pagesize=(W, H))
+    # page 4 = verso (even) → left page of first weekly spread
+    page_weekly_left(c, 4)
+    c.showPage()
+    # page 5 = recto (odd) → right page
+    page_weekly_right(c, 5)
+    c.showPage()
+    c.save()
+    print(f'Weekly spread PDF → {out}')
+
+    # ── front-matter (kept for regression) ───────────────────
+    out = 'output/test_frontmatter.pdf'
     c = rl_canvas.Canvas(out, pagesize=(W, H))
 
     # Page 1 – title
