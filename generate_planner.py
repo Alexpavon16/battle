@@ -863,6 +863,189 @@ def page_weekly_right(c, page_num):
 
 
 # ─────────────────────────────────────────────────────────────
+# 9. BACK-MATTER PAGES
+# ─────────────────────────────────────────────────────────────
+
+def page_training(c, page_num):
+    """
+    Fortbildungen & Kurse  — table:
+    Datum | Thema | Ort | Std./Punkte | Anmerkungen
+    Fills all available rows down to the bottom margin.
+    """
+    draw_background(c)
+    lm, rm = margins(page_num)
+    cw = W - lm - rm
+
+    # header
+    hdr_h = 0.42 * inch
+    hdr_y = H - M_TOP - hdr_h
+    draw_section_header(c, lm, hdr_y, cw, hdr_h,
+                        'Fortbildungen & Kurse',
+                        bg=MAUVE, size=12,
+                        icon_fn=lambda c2, cx2, cy2:
+                            draw_cross(c2, cx2, cy2, 10, MAUVE_D))
+
+    # decorative sub-rule
+    ry = hdr_y - 0.14 * inch
+    draw_rule(c, lm, ry, lm + cw, color=LIGHT, width=0.4)
+
+    # column widths (must sum to cw)
+    fixed = 0.74 + 1.22 + 0.82 + 0.70   # Datum + Thema + Ort + Std./Punkte
+    rem   = cw / inch - fixed            # Anmerkungen gets the rest
+    col_w = [x * inch for x in [0.74, 1.22, 0.82, 0.70, rem]]
+    hdrs  = ['Datum', 'Thema', 'Ort', 'Std. /\nPunkte', 'Anmerkungen']
+
+    table_top = ry - 0.06 * inch
+    row_h     = 0.395 * inch
+
+    # how many data rows fit?
+    avail     = table_top - 0.37 * inch - M_BOT   # 0.37" = approx head height
+    n_rows    = max(1, int(avail / row_h))
+
+    draw_table(c, lm, table_top,
+               col_w, row_h, hdrs, n_rows,
+               head_bg=HEAD_BG_M, border_color=MAUVE_D,
+               head_size=7.5, body_size=8,
+               head_height=0.37 * inch)
+
+    # bottom decoration strip
+    c.setFillColor(BEIGE)
+    c.rect(0, 0, W, M_BOT * 0.7, fill=1, stroke=0)
+    for bx in range(6):
+        draw_diamond(c, lm + bx * 0.9 * inch + 0.1 * inch,
+                     M_BOT * 0.24, 5, MAUVE_D)
+
+
+def page_phone(c, page_num):
+    """
+    Wichtige Telefonnummern
+    Two-column layout: left label | Name field · Tel. field
+    Fixed contacts: Station, Arzt, Notdienst, Apotheke, Verwaltung,
+                    + 6 blank "Sonstige" rows.
+    """
+    draw_background(c)
+    lm, rm = margins(page_num)
+    cw = W - lm - rm
+
+    # header
+    hdr_h = 0.42 * inch
+    hdr_y = H - M_TOP - hdr_h
+    draw_section_header(c, lm, hdr_y, cw, hdr_h,
+                        'Wichtige Telefonnummern',
+                        bg=PINK, size=12,
+                        icon_fn=lambda c2, cx2, cy2:
+                            draw_heart(c2, cx2, cy2, 10, PINK_D))
+
+    ry = hdr_y - 0.14 * inch
+    draw_rule(c, lm, ry, lm + cw, color=LIGHT, width=0.4)
+
+    contacts = [
+        'Station', 'Arzt', 'Notdienst',
+        'Apotheke', 'Verwaltung',
+        'Sonstige', 'Sonstige', 'Sonstige',
+        'Sonstige', 'Sonstige', 'Sonstige',
+    ]
+
+    entry_h   = 0.62 * inch   # height per contact block
+    name_frac = 0.54           # fraction of cw for name sub-field
+
+    cur_y = ry - 0.18 * inch
+
+    for label in contacts:
+        if cur_y - entry_h < M_BOT + 0.1 * inch:
+            break
+
+        # category label pill
+        pill_w = c.stringWidth(label, SANS_B, 8.5) + 12
+        c.setFillColor(PINK if label != 'Sonstige' else BEIGE)
+        c.setStrokeColor(PINK_D)
+        c.setLineWidth(0.4)
+        c.roundRect(lm, cur_y - 0.20 * inch, pill_w, 0.20 * inch,
+                    3, fill=1, stroke=1)
+        c.setFillColor(DARK)
+        c.setFont(SANS_B, 8.5)
+        c.drawString(lm + 6, cur_y - 0.16 * inch, label)
+
+        line_y = cur_y - 0.42 * inch
+
+        # Name sub-field
+        c.setFillColor(MED)
+        c.setFont(SANS, 7.5)
+        c.drawString(lm, line_y, 'Name:')
+        nw = c.stringWidth('Name:', SANS, 7.5)
+        draw_writing_line(c, lm + nw + 4, line_y,
+                          cw * name_frac - nw - 8,
+                          color=PINK_D)
+
+        # Tel. sub-field (right half)
+        tel_x = lm + cw * name_frac + 0.08 * inch
+        c.drawString(tel_x, line_y, 'Tel.:')
+        tw = c.stringWidth('Tel.:', SANS, 7.5)
+        draw_writing_line(c, tel_x + tw + 4, line_y,
+                          lm + cw - tel_x - tw - 4,
+                          color=PINK_D)
+
+        cur_y -= entry_h
+
+    # bottom decoration
+    c.setFillColor(BEIGE)
+    c.rect(0, 0, W, M_BOT * 0.7, fill=1, stroke=0)
+    for bx in range(6):
+        draw_heart(c, lm + bx * 0.9 * inch + 0.1 * inch,
+                   M_BOT * 0.24, 8, PINK)
+
+
+def page_notes(c, page_num, style='lines'):
+    """
+    Notizen page — lined (style='lines') or dot-grid (style='dots').
+    Script 'Notizen' heading + decorative rule, then ruled area.
+    """
+    draw_background(c)
+    lm, rm = margins(page_num)
+    cw = W - lm - rm
+
+    # script heading
+    c.setFillColor(DARK)
+    c.setFont(SCRIPT, 22)
+    hdr_y = H - M_TOP - 0.05 * inch
+    c.drawString(lm, hdr_y, 'Notizen')
+
+    # ornamental rule
+    rule_y = hdr_y - 0.17 * inch
+    c.setStrokeColor(PINK_D)
+    c.setLineWidth(1.0)
+    nw = c.stringWidth('Notizen', SCRIPT, 22)
+    gap = 0.16 * inch
+    c.line(lm + nw + gap, rule_y + 5, lm + cw, rule_y + 5)
+    draw_rule(c, lm, rule_y, lm + cw, color=LIGHT, width=0.4)
+
+    # small decorative diamonds on rule
+    for dx in range(5):
+        draw_diamond(c, lm + dx * 1.0 * inch + 0.15 * inch,
+                     rule_y - 0.02 * inch, 4, MAUVE)
+
+    start_y = rule_y - 0.28 * inch
+
+    if style == 'lines':
+        sp = 0.28 * inch
+        y  = start_y
+        while y > M_BOT + 0.05 * inch:
+            draw_writing_line(c, lm, y, cw)
+            y -= sp
+
+    else:   # dot grid
+        sp_x = 0.235 * inch
+        sp_y = 0.280 * inch
+        y = start_y
+        while y > M_BOT + 0.05 * inch:
+            x = lm
+            while x <= lm + cw + 0.01 * inch:
+                draw_circle_dot(c, x, y, r=1.2, color=LIGHT)
+                x += sp_x
+            y -= sp_y
+
+
+# ─────────────────────────────────────────────────────────────
 # QUICK SELF-TEST
 # ─────────────────────────────────────────────────────────────
 if __name__ == '__main__':
@@ -871,6 +1054,20 @@ if __name__ == '__main__':
     print('=' * 60)
     setup_fonts()
     os.makedirs('output', exist_ok=True)
+
+    # ── back-matter test ─────────────────────────────────────
+    out = 'output/test_backmatter.pdf'
+    c = rl_canvas.Canvas(out, pagesize=(W, H))
+    page_training(c, 124)
+    c.showPage()
+    page_phone(c, 130)
+    c.showPage()
+    page_notes(c, 132, 'lines')
+    c.showPage()
+    page_notes(c, 133, 'dots')
+    c.showPage()
+    c.save()
+    print(f'Back-matter PDF  → {out}')
 
     # ── weekly spread test ────────────────────────────────────
     out = 'output/test_weekly.pdf'
