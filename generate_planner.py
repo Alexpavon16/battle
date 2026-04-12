@@ -1138,6 +1138,320 @@ def generate_interior(output_path: str = 'output/pflege_planer_interior.pdf') ->
 
 
 # ─────────────────────────────────────────────────────────────
+# 11. COVER  (full-wrap: back + spine + front)
+# ─────────────────────────────────────────────────────────────
+#
+# Coordinate system (ReportLab, origin = bottom-left of PDF):
+#
+#  |← 0.125 bleed →|←── back 6" ──→|← spine →|←── front 6" ──→|← 0.125 bleed →|
+#  x=0             bx              sx          fx               fx+6"
+#
+# All y values: 0 = bottom of PDF,  COVER_H = top of PDF
+# Trim area y:  BLEED … BLEED+9"
+# ─────────────────────────────────────────────────────────────
+
+def _cover_zones():
+    """Return (bx, sx, fx, spine_w, bl) all in points."""
+    bl      = BLEED * inch
+    spine_w = SPINE_W * inch
+    bx      = bl                        # back content left edge (after bleed)
+    sx      = bl + 6 * inch             # spine left edge
+    fx      = sx + spine_w              # front content left edge
+    return bx, sx, fx, spine_w, bl
+
+
+# ── shared band helper ────────────────────────────────────────
+
+def _band(c, x, y, w, h, color):
+    c.setFillColor(color)
+    c.rect(x, y, w, h, fill=1, stroke=0)
+
+
+# ── medical icon cluster (purely decorative, vector) ─────────
+
+def _icon_cluster(c, cx, cy, spread=0.55 * inch):
+    """Draw a decorative cluster of 5 icons around (cx, cy)."""
+    configs = [
+        (-spread,       0,           'heart',   14, PINK),
+        (-spread * 0.3, spread * 0.7,'cross',   11, HexColor('#C0A8C4')),
+        (0,             0,           'heart',   18, PINK_D),
+        ( spread * 0.3, spread * 0.7,'diamond', 10, MAUVE),
+        ( spread,       0,           'cross',   11, HexColor('#C0A8C4')),
+    ]
+    for dx, dy, kind, sz, col in configs:
+        ix, iy = cx + dx, cy + dy
+        if kind == 'heart':
+            draw_heart(c, ix, iy, sz, col)
+        elif kind == 'cross':
+            draw_cross(c, ix, iy, sz, col)
+        else:
+            draw_diamond(c, ix, iy, sz, col)
+
+
+# ── FRONT COVER ───────────────────────────────────────────────
+
+def _draw_front(c, fx, bl, spine_w):
+    fw = 6 * inch          # trim width of front
+    fh = 9 * inch          # trim height
+    safe = 0.30 * inch     # safe-zone margin from trim
+
+    # warm-cream base
+    _band(c, fx, 0, fw + bl, COVER_H, HexColor('#FAF3EC'))
+
+    # top band (PINK)
+    top_band_h = 1.65 * inch
+    _band(c, fx, bl + fh - top_band_h, fw + bl, top_band_h, PINK)
+    # scattered small icons in top band
+    for ix, iy, kind, sz, col in [
+        (fx + 0.4*inch,  bl + fh - 0.75*inch, 'heart',   11, HexColor('#F5E0DC')),
+        (fx + 1.3*inch,  bl + fh - 1.20*inch, 'cross',    9, HexColor('#EDD0CC')),
+        (fx + 2.6*inch,  bl + fh - 0.55*inch, 'diamond',  8, HexColor('#F5E0DC')),
+        (fx + 3.8*inch,  bl + fh - 1.10*inch, 'cross',    9, HexColor('#EDD0CC')),
+        (fx + 4.9*inch,  bl + fh - 0.65*inch, 'heart',   10, HexColor('#F5E0DC')),
+        (fx + 5.6*inch,  bl + fh - 1.30*inch, 'diamond',  7, HexColor('#EDD0CC')),
+    ]:
+        if kind == 'heart':   draw_heart  (c, ix, iy, sz, col)
+        elif kind == 'cross': draw_cross  (c, ix, iy, sz, col)
+        else:                 draw_diamond(c, ix, iy, sz, col)
+
+    # bottom band (MAUVE)
+    bot_band_h = 0.85 * inch
+    _band(c, fx, bl, fw + bl, bot_band_h, MAUVE)
+    for bx2 in range(7):
+        draw_heart(c, fx + bx2 * 0.82 * inch + 0.25 * inch,
+                   bl + 0.30 * inch, 8, HexColor('#C0A8C8'))
+
+    # ── central frame ─────────────────────────────────────────
+    frame_x = fx + safe + 0.10 * inch
+    frame_y = bl + bot_band_h + 0.18 * inch
+    frame_w = fw - 2 * (safe + 0.10 * inch)
+    frame_h = fh - top_band_h - bot_band_h - 0.36 * inch
+    frame_cx = frame_x + frame_w / 2
+
+    # outer rounded rect
+    c.setFillColor(HexColor('#FEFAF7'))
+    c.setStrokeColor(PINK_D)
+    c.setLineWidth(1.4)
+    c.roundRect(frame_x, frame_y, frame_w, frame_h, 10, fill=1, stroke=1)
+    # inner double-border
+    inset = 6
+    c.setStrokeColor(HexColor('#ECD8D4'))
+    c.setLineWidth(0.6)
+    c.roundRect(frame_x + inset, frame_y + inset,
+                frame_w - 2 * inset, frame_h - 2 * inset, 7, fill=0, stroke=1)
+
+    # corner diamonds
+    for cx2, cy2 in [
+        (frame_x + 0.12 * inch,  frame_y + frame_h - 0.22 * inch),
+        (frame_x + frame_w - 0.22 * inch, frame_y + frame_h - 0.22 * inch),
+        (frame_x + 0.12 * inch,  frame_y + 0.12 * inch),
+        (frame_x + frame_w - 0.22 * inch, frame_y + 0.12 * inch),
+    ]:
+        draw_diamond(c, cx2, cy2, 10, PINK)
+
+    # icon cluster (upper part of frame)
+    _icon_cluster(c, frame_cx, frame_y + frame_h * 0.72)
+
+    # title "Pflege Planer" — two lines in Pacifico
+    title_y = frame_y + frame_h * 0.50
+    c.setFillColor(DARK)
+    c.setFont(SCRIPT, 40)
+    c.drawCentredString(frame_cx, title_y + 0.28 * inch, 'Pflege')
+    c.drawCentredString(frame_cx, title_y - 0.22 * inch, 'Planer')
+
+    # ornamental rule + heart
+    ry = title_y - 0.42 * inch
+    gap = 0.20 * inch
+    c.setStrokeColor(PINK_D)
+    c.setLineWidth(1.0)
+    c.line(frame_x + 0.40 * inch, ry, frame_cx - gap, ry)
+    c.line(frame_cx + gap,        ry, frame_x + frame_w - 0.40 * inch, ry)
+    draw_heart(c, frame_cx, ry, 10, PINK_D)
+
+    # subtitle
+    sub_y = ry - 0.34 * inch
+    c.setFillColor(MED)
+    c.setFont(SANS, 8)
+    c.drawCentredString(frame_cx, sub_y,
+                        'Schichtplaner und Notizbuch für')
+    c.drawCentredString(frame_cx, sub_y - 0.19 * inch,
+                        'Krankenpflegerinnen und Pfleger')
+
+    # "ohne Datum" tag
+    tag_y = sub_y - 0.50 * inch
+    tag_text = 'Ohne Datum · flexibel einsetzbar'
+    tw = c.stringWidth(tag_text, SANS_I, 7.5) + 14
+    c.setFillColor(BEIGE)
+    c.setStrokeColor(PINK_D)
+    c.setLineWidth(0.5)
+    c.roundRect(frame_cx - tw / 2, tag_y - 3, tw, 0.22 * inch, 4, fill=1, stroke=1)
+    c.setFillColor(MAUVE_D)
+    c.setFont(SANS_I, 7.5)
+    c.drawCentredString(frame_cx, tag_y + 1, tag_text)
+
+
+# ── SPINE ─────────────────────────────────────────────────────
+
+def _draw_spine(c, sx, bl, spine_w):
+    # solid pink background
+    _band(c, sx, 0, spine_w, COVER_H, PINK)
+
+    # thin mauve edge lines
+    c.setStrokeColor(MAUVE_D)
+    c.setLineWidth(0.6)
+    c.line(sx,            0, sx,            COVER_H)
+    c.line(sx + spine_w,  0, sx + spine_w,  COVER_H)
+
+    # rotated title — font size capped to ~70 % of spine width
+    max_fs  = spine_w * 0.68
+    font_sz = min(9.0, max_fs)
+
+    c.saveState()
+    c.translate(sx + spine_w / 2, COVER_H / 2)
+    c.rotate(90)
+    c.setFillColor(DARK)
+    c.setFont(SANS_B, font_sz)
+    c.drawCentredString(0, -font_sz * 0.35, 'Pflege Planer')
+    c.restoreState()
+
+    # small heart at top + bottom of spine
+    draw_heart(c, sx + spine_w / 2, bl + 9 * inch - 0.35 * inch, 7, HexColor('#E8C0C0'))
+    draw_heart(c, sx + spine_w / 2, bl + 0.22 * inch,            7, HexColor('#E8C0C0'))
+
+
+# ── BACK COVER ────────────────────────────────────────────────
+
+def _draw_back(c, bx, bl, spine_w):
+    bw = 6 * inch
+    bh = 9 * inch
+
+    # warm-cream base
+    _band(c, 0, 0, bx + bw, COVER_H, HexColor('#FAF3EC'))
+
+    # top band (MAUVE)
+    top_band_h = 1.65 * inch
+    _band(c, 0, bl + bh - top_band_h, bx + bw, top_band_h, MAUVE)
+    for bx2 in range(7):
+        draw_cross(c, bx + bx2 * 0.82 * inch + 0.15 * inch,
+                   bl + bh - 0.85 * inch, 9, HexColor('#C8B0CC'))
+
+    # bottom band (PINK)
+    bot_band_h = 0.85 * inch
+    _band(c, 0, bl, bx + bw, bot_band_h, PINK)
+    for bx2 in range(7):
+        draw_diamond(c, bx + bx2 * 0.82 * inch + 0.20 * inch,
+                     bl + 0.28 * inch, 6, HexColor('#E0C8C8'))
+
+    # ── text box ──────────────────────────────────────────────
+    safe   = 0.30 * inch
+    box_x  = bx + safe
+    box_y  = bl + bot_band_h + 0.20 * inch
+    box_w  = bw - 2 * safe
+    box_h  = bh - top_band_h - bot_band_h - 0.40 * inch
+
+    c.setFillColor(HexColor('#FEFAF7'))
+    c.setStrokeColor(PINK_D)
+    c.setLineWidth(1.0)
+    c.roundRect(box_x, box_y, box_w, box_h, 8, fill=1, stroke=1)
+
+    ty = box_y + box_h - 0.26 * inch
+
+    # book title inside back
+    c.setFillColor(DARK)
+    c.setFont(SCRIPT, 16)
+    c.drawString(box_x + 0.18 * inch, ty, 'Pflege Planer')
+    ty -= 0.32 * inch
+
+    # description
+    desc = [
+        'Dein praktischer Begleiter für den Pflegealltag.',
+        '',
+        'Dieser undatierte Planer wurde speziell für',
+        'Krankenpflegerinnen und Pfleger entwickelt.',
+        'Organisiere Schichten, führe Patientenlisten',
+        'und halte Aufgaben und Notizen fest –',
+        'alles übersichtlich an einem Ort.',
+        '',
+        'Ohne feste Datumsangaben kannst du diesen',
+        'Planer jederzeit beginnen und das ganze',
+        'Jahr flexibel nutzen.',
+    ]
+    c.setFillColor(MED)
+    c.setFont(SANS, 8.2)
+    for line in desc:
+        c.drawString(box_x + 0.18 * inch, ty, line)
+        ty -= 0.195 * inch
+    ty -= 0.08 * inch
+
+    # feature bullets
+    c.setFillColor(MAUVE_D)
+    c.setFont(SANS_B, 8.2)
+    c.drawString(box_x + 0.18 * inch, ty, 'Inhalt:')
+    ty -= 0.225 * inch
+
+    features = [
+        'Wöchentliche Schichtplanung',
+        'Patientenlisten mit Notizen',
+        'Aufgaben-Checklisten',
+        'Fortbildungsübersicht',
+        'Wichtige Telefonnummern',
+        'Freie Notizseiten',
+    ]
+    c.setFillColor(DARK)
+    c.setFont(SANS, 8.2)
+    for feat in features:
+        draw_diamond(c, box_x + 0.22 * inch, ty - 0.01 * inch, 4, PINK_D)
+        c.drawString(box_x + 0.38 * inch, ty, feat)
+        ty -= 0.205 * inch
+
+    ty -= 0.08 * inch
+    c.setFillColor(MED)
+    c.setFont(SANS_I, 7.5)
+    c.drawString(box_x + 0.18 * inch, ty,
+                 'Praxisnah · féminin · aesthetic')
+
+    # ── barcode placeholder ────────────────────────────────────
+    bar_w = 1.55 * inch
+    bar_h = 0.95 * inch
+    bar_x = bx + bw - bar_w - 0.18 * inch
+    bar_y = bl + bot_band_h + 0.16 * inch
+
+    c.setFillColor(white)
+    c.setStrokeColor(HexColor('#BBBBBB'))
+    c.setLineWidth(0.5)
+    c.rect(bar_x, bar_y, bar_w, bar_h, fill=1, stroke=1)
+    c.setFillColor(HexColor('#AAAAAA'))
+    c.setFont(SANS, 6)
+    c.drawCentredString(bar_x + bar_w / 2, bar_y + 0.08 * inch, 'ISBN / Barcode')
+
+
+# ── ASSEMBLY ──────────────────────────────────────────────────
+
+def generate_cover(output_path: str = 'output/pflege_planer_cover.pdf') -> str:
+    """Render the full-wrap cover and save to *output_path*. Returns the path."""
+    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    print(f'\nGenerating cover PDF → {output_path}')
+    print(f'  Size : {COVER_W_IN:.4f}" × {COVER_H_IN:.4f}"  '
+          f'({COVER_W_IN * 25.4:.2f} mm × {COVER_H_IN * 25.4:.2f} mm)')
+    print(f'  Spine: {SPINE_W:.4f}" ({SPINE_W * 25.4:.2f} mm)')
+
+    c = rl_canvas.Canvas(output_path, pagesize=(COVER_W, COVER_H))
+    c.setTitle('Pflege Planer – Cover')
+
+    bx, sx, fx, spine_w, bl = _cover_zones()
+
+    _draw_back (c, bx, bl, spine_w)
+    _draw_spine(c, sx, bl, spine_w)
+    _draw_front(c, fx, bl, spine_w)
+
+    c.showPage()
+    c.save()
+    size_kb = os.path.getsize(output_path) / 1024
+    print(f'  ✓  Saved  ({size_kb:.0f} KB)')
+    return output_path
+
+
+# ─────────────────────────────────────────────────────────────
 # QUICK SELF-TEST
 # ─────────────────────────────────────────────────────────────
 if __name__ == '__main__':
@@ -1149,6 +1463,9 @@ if __name__ == '__main__':
 
     # ── FULL INTERIOR ─────────────────────────────────────────
     generate_interior()
+
+    # ── FULL COVER ────────────────────────────────────────────
+    generate_cover()
     print()
 
     # ── back-matter test ─────────────────────────────────────
