@@ -392,17 +392,270 @@ def color_darken(hex_color, amount=0.1):
 
 
 # ─────────────────────────────────────────────────────────────
+# 7. FRONT-MATTER PAGES
+# ─────────────────────────────────────────────────────────────
+
+def page_title(c):
+    """
+    Page 1 — Portadilla (Title Page)   odd / recto
+    Layout: top pink band · decorative icons · big script title ·
+            ornamental divider · subtitle · feature box · bottom mauve band
+    """
+    draw_background(c)
+    lm, rm = margins(1)
+    cw = W - lm - rm
+
+    # ── top band ─────────────────────────────────────────────
+    band_h = 1.55 * inch
+    c.setFillColor(PINK)
+    c.rect(0, H - band_h, W, band_h, fill=1, stroke=0)
+
+    # scattered icons inside band
+    icons_top = [
+        (0.55 * inch,  H - 0.65 * inch, 'heart',   11, HexColor('#F0D8D8')),
+        (1.55 * inch,  H - 1.05 * inch, 'cross',    9, HexColor('#E8CCCC')),
+        (2.70 * inch,  H - 0.55 * inch, 'diamond',  7, HexColor('#F5E0E0')),
+        (3.85 * inch,  H - 0.90 * inch, 'cross',    9, HexColor('#E8CCCC')),
+        (4.90 * inch,  H - 0.55 * inch, 'heart',   10, HexColor('#F0D8D8')),
+        (5.50 * inch,  H - 1.10 * inch, 'diamond',  7, HexColor('#F5E0E0')),
+    ]
+    for ix, iy, kind, sz, col in icons_top:
+        if kind == 'heart':
+            draw_heart(c, ix, iy, sz, col)
+        elif kind == 'cross':
+            draw_cross(c, ix, iy, sz, col)
+        else:
+            draw_diamond(c, ix, iy, sz, col)
+
+    # ── bottom band ──────────────────────────────────────────
+    bot_h = 0.75 * inch
+    c.setFillColor(MAUVE)
+    c.rect(0, 0, W, bot_h, fill=1, stroke=0)
+    # tiny hearts in bottom band
+    for bx in [0.6, 1.6, 2.6, 3.6, 4.6, 5.4]:
+        draw_heart(c, bx * inch, 0.28 * inch, 8, HexColor('#C8B0CC'))
+
+    # ── main title ───────────────────────────────────────────
+    title_y = H * 0.595
+    c.setFillColor(DARK)
+    c.setFont(SCRIPT, 46)
+    c.drawCentredString(W / 2, title_y, 'Pflege Planer')
+
+    # ornamental rule + heart
+    rule_y = title_y - 0.32 * inch
+    c.setStrokeColor(PINK_D)
+    c.setLineWidth(1.2)
+    gap = 0.22 * inch
+    c.line(lm + 0.4 * inch, rule_y, W / 2 - gap, rule_y)
+    c.line(W / 2 + gap,     rule_y, W - rm - 0.4 * inch, rule_y)
+    draw_heart(c, W / 2, rule_y, 11, PINK_D)
+
+    # ── subtitle (two lines) ─────────────────────────────────
+    sub_y = rule_y - 0.42 * inch
+    c.setFillColor(MED)
+    c.setFont(SANS, 8.5)
+    c.drawCentredString(W / 2, sub_y,
+                        'Schichtplaner und Notizbuch für Krankenpflegerinnen und Pfleger')
+    c.drawCentredString(W / 2, sub_y - 0.21 * inch,
+                        'übersichtliche Planung, Patientenlisten und Notizen für den Pflegealltag')
+
+    # ── feature box ─────────────────────────────────────────
+    box_x = lm + 0.25 * inch
+    box_y = bot_h + 0.30 * inch
+    box_w = cw - 0.50 * inch
+    box_h = sub_y - 0.21 * inch - bot_h - 0.60 * inch
+
+    c.setFillColor(BEIGE)
+    c.setStrokeColor(PINK_D)
+    c.setLineWidth(0.8)
+    c.roundRect(box_x, box_y, box_w, box_h, 8, fill=1, stroke=1)
+
+    features = [
+        'Ohne Datum – flexibel einsetzbar das ganze Jahr über',
+        'Schichten, Patienten und Aufgaben immer im Blick',
+        'Praxisnaher Planer für den Pflegeberuf',
+    ]
+    fy = box_y + box_h - 0.28 * inch
+    for feat in features:
+        draw_diamond(c, box_x + 0.18 * inch, fy - 0.02 * inch, 5, MAUVE_D)
+        c.setFillColor(MED)
+        c.setFont(SANS, 8.5)
+        c.drawString(box_x + 0.34 * inch, fy, feat)
+        fy -= 0.27 * inch
+
+
+def page_personal_data(c, page_num):
+    """
+    Page 2 — Persönliche Daten   even / verso
+    """
+    draw_background(c)
+    lm, rm = margins(page_num)
+    cw = W - lm - rm
+
+    # header band
+    hdr_y = H - M_TOP - 0.42 * inch
+    draw_section_header(c, lm, hdr_y, cw, 0.42 * inch,
+                        'Persönliche Daten',
+                        bg=PINK, size=13,
+                        icon_fn=lambda c2, cx2, cy2: draw_heart(c2, cx2, cy2, 11, PINK_D))
+
+    # decorative sub-rule
+    ry = hdr_y - 0.18 * inch
+    draw_rule(c, lm, ry, lm + cw, color=LIGHT, width=0.4)
+
+    # fields
+    fields = [
+        ('Name:', 1),
+        ('Station / Bereich:', 1),
+        ('Krankenhaus / Einrichtung:', 1),
+        ('Telefon / E-Mail:', 1),
+        ('Notfallkontakte:', 2),      # 2 writing lines
+    ]
+
+    fy = ry - 0.35 * inch
+    line_gap = 0.27 * inch
+
+    for label, n_lines in fields:
+        # label
+        c.setFillColor(MAUVE_D)
+        c.setFont(SANS_B, 9.5)
+        c.drawString(lm, fy, label)
+        fy -= 0.22 * inch
+
+        # writing line(s)
+        for _ in range(n_lines):
+            draw_writing_line(c, lm, fy, cw, color=PINK_D)
+            fy -= line_gap
+        fy -= 0.12 * inch   # spacing between fields
+
+    # decorative bottom strip
+    c.setFillColor(BEIGE)
+    c.rect(0, 0, W, M_BOT * 0.8, fill=1, stroke=0)
+    for bx in range(6):
+        draw_diamond(c, lm + bx * 0.9 * inch + 0.1 * inch,
+                     M_BOT * 0.3, 5, PINK_D)
+
+
+def page_instructions(c, page_num):
+    """
+    Page 3 — Wie du diesen Planer nutzen kannst   odd / recto
+    """
+    draw_background(c)
+    lm, rm = margins(page_num)
+    cw = W - lm - rm
+
+    # header
+    hdr_y = H - M_TOP - 0.42 * inch
+    draw_section_header(c, lm, hdr_y, cw, 0.42 * inch,
+                        'Wie du diesen Planer nutzen kannst',
+                        bg=MAUVE, size=12,
+                        icon_fn=lambda c2, cx2, cy2: draw_cross(c2, cx2, cy2, 10, MAUVE_D))
+
+    y = hdr_y - 0.40 * inch
+
+    # intro paragraph
+    intro = [
+        'Dieser Planer ist dein täglicher Begleiter im Pflegealltag –',
+        'praktisch, übersichtlich und ganz nach deinem Tempo.',
+        'Da er ohne feste Datumsangaben auskommt, kannst du ihn',
+        'jederzeit beginnen und flexibel das ganze Jahr über nutzen.',
+    ]
+    c.setFillColor(DARK)
+    c.setFont(SANS, 9)
+    for line in intro:
+        c.drawString(lm, y, line)
+        y -= 0.215 * inch
+    y -= 0.15 * inch
+
+    # sub-title
+    c.setFillColor(MAUVE_D)
+    c.setFont(SANS_B, 10)
+    c.drawString(lm, y, 'So nutzt du deinen Planer:')
+    y -= 0.32 * inch
+
+    # tip list
+    tips = [
+        ('Wochenübersicht:',
+         ['Trage Schichten für die aktuelle Woche ein: Früh-,',
+          'Spät- und Nachtdienste sowie die geplanten Stunden.']),
+        ('Patientenliste:',
+         ['Halte die wichtigsten Infos zu deinen Patienten fest –',
+          'Zimmernummer, Diagnose und besondere Hinweise.']),
+        ('Aufgaben:',
+         ['Nutze die Checkbox-Listen für Aufgaben, die du im',
+          'Laufe der Woche erledigen möchtest.']),
+        ('Notizen:',
+         ['Platz für Anmerkungen, Beobachtungen oder Ideen –',
+          'ganz nach deinen Bedürfnissen.']),
+        ('Fortbildungen:',
+         ['Am Ende findest du Seiten für Fortbildungen,',
+          'Telefonnummern und freie Notizseiten.']),
+    ]
+
+    for bold, lines in tips:
+        # bullet diamond
+        draw_diamond(c, lm + 0.05 * inch, y - 0.01 * inch, 5, PINK_D)
+        # bold keyword
+        c.setFillColor(PINK_D)
+        c.setFont(SANS_B, 9)
+        kw_w = c.stringWidth(bold + '  ', SANS_B, 9)
+        c.drawString(lm + 0.20 * inch, y, bold)
+        # rest of first line
+        c.setFillColor(DARK)
+        c.setFont(SANS, 9)
+        c.drawString(lm + 0.20 * inch + kw_w, y, lines[0])
+        y -= 0.215 * inch
+        # continuation lines indented
+        for cont in lines[1:]:
+            c.drawString(lm + 0.20 * inch + kw_w, y, cont)
+            y -= 0.215 * inch
+        y -= 0.08 * inch
+
+    y -= 0.10 * inch
+    # closing note in italic style
+    c.setFillColor(MED)
+    c.setFont(SANS_I, 8.5)
+    c.drawString(lm, y, 'Viel Erfolg und Freude bei deiner täglichen Pflegearbeit!  ♡')
+
+    # bottom decoration
+    c.setFillColor(BEIGE)
+    c.rect(0, 0, W, M_BOT * 0.8, fill=1, stroke=0)
+    for bx in range(6):
+        draw_heart(c, lm + bx * 0.9 * inch + 0.1 * inch,
+                   M_BOT * 0.28, 8, PINK)
+
+
+# ─────────────────────────────────────────────────────────────
 # QUICK SELF-TEST
 # ─────────────────────────────────────────────────────────────
 if __name__ == '__main__':
     print('=' * 60)
-    print('Pflege Planer — KDP Generator  (primitives test)')
+    print('Pflege Planer — KDP Generator  (front-matter test)')
     print('=' * 60)
     setup_fonts()
 
-    # ── render a one-page test PDF ────────────────────────────
-    out = 'output/test_primitives.pdf'
+    out = 'output/test_frontmatter.pdf'
     os.makedirs('output', exist_ok=True)
+    c = rl_canvas.Canvas(out, pagesize=(W, H))
+
+    # Page 1 – title
+    page_title(c)
+    c.showPage()
+
+    # Page 2 – personal data
+    page_personal_data(c, 2)
+    c.showPage()
+
+    # Page 3 – instructions
+    page_instructions(c, 3)
+    c.showPage()
+
+    c.save()
+    print(f'Front-matter PDF saved → {out}')
+    print('Front-matter OK ✓')
+
+    # ── also keep the primitives test below ──────────────────
+    out = 'output/test_primitives.pdf'
     c = rl_canvas.Canvas(out, pagesize=(W, H))
 
     draw_background(c)
