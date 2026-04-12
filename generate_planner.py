@@ -1046,14 +1046,110 @@ def page_notes(c, page_num, style='lines'):
 
 
 # ─────────────────────────────────────────────────────────────
+# 10. INTERIOR PDF ASSEMBLY
+# ─────────────────────────────────────────────────────────────
+#
+# Final page map (140 pages total):
+#
+#  pg  1        — Title page                     (recto / odd)
+#  pg  2        — Persönliche Daten              (verso / even)
+#  pg  3        — Instructions                   (recto / odd)
+#  pg  4–123    — 60 weekly spreads × 2 pages
+#                  even pg = Schichtplan (left)
+#                  odd  pg = Patienten+Aufgaben+Notizen (right)
+#  pg 124–129   — Fortbildungen & Kurse (6 pages)
+#  pg 130–131   — Wichtige Telefonnummern (2 pages)
+#  pg 132–140   — Notizen (9 pages, alternating lines/dots)
+#
+#  Total: 3 + 120 + 6 + 2 + 9 = 140  ✓
+# ─────────────────────────────────────────────────────────────
+
+_WEEKLY_SPREADS = 60      # 60 × 2 = 120 pages
+_TRAINING_PAGES = 6
+_PHONE_PAGES    = 2
+_NOTES_PAGES    = 9       # 132–140
+
+
+def generate_interior(output_path: str = 'output/pflege_planer_interior.pdf') -> str:
+    """
+    Render all 140 interior pages and save to *output_path*.
+    Returns the path.
+    """
+    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    print(f'\nGenerating interior PDF → {output_path}')
+
+    c = rl_canvas.Canvas(output_path, pagesize=(W, H))
+    c.setTitle('Pflege Planer – Interior')
+    c.setAuthor('KDP Nursing Planner')
+    c.setSubject('Undated German Nursing Planner | 6×9 | 140 pages')
+
+    pg = 1   # running page counter
+
+    # ── FRONT MATTER (pages 1–3) ──────────────────────────────
+    print(f'  pg {pg:3d}        Title page')
+    page_title(c);           c.showPage(); pg += 1
+
+    print(f'  pg {pg:3d}        Persönliche Daten')
+    page_personal_data(c, pg); c.showPage(); pg += 1
+
+    print(f'  pg {pg:3d}        Instructions')
+    page_instructions(c, pg);  c.showPage(); pg += 1
+
+    # ── WEEKLY SPREADS (pages 4–123) ─────────────────────────
+    first_weekly = pg
+    last_weekly  = pg + _WEEKLY_SPREADS * 2 - 1
+    print(f'  pg {first_weekly:3d}–{last_weekly:3d}    '
+          f'Weekly spreads (×{_WEEKLY_SPREADS})')
+
+    for week in range(1, _WEEKLY_SPREADS + 1):
+        # pg is even → verso → left page (Schichtplan)
+        page_weekly_left(c, pg);  c.showPage(); pg += 1
+        # pg is now odd → recto → right page
+        page_weekly_right(c, pg); c.showPage(); pg += 1
+
+        if week % 15 == 0:
+            print(f'    … week {week}/{_WEEKLY_SPREADS} done (pg {pg - 1})')
+
+    # ── FORTBILDUNGEN (pages 124–129) ─────────────────────────
+    print(f'  pg {pg:3d}–{pg + _TRAINING_PAGES - 1:3d}    Fortbildungen & Kurse')
+    for _ in range(_TRAINING_PAGES):
+        page_training(c, pg); c.showPage(); pg += 1
+
+    # ── TELEFONNUMMERN (pages 130–131) ────────────────────────
+    print(f'  pg {pg:3d}–{pg + _PHONE_PAGES - 1:3d}    Wichtige Telefonnummern')
+    for _ in range(_PHONE_PAGES):
+        page_phone(c, pg); c.showPage(); pg += 1
+
+    # ── NOTIZEN (pages 132–140) ───────────────────────────────
+    print(f'  pg {pg:3d}–{pg + _NOTES_PAGES - 1:3d}    Notizen')
+    for i in range(_NOTES_PAGES):
+        style = 'dots' if i % 2 == 0 else 'lines'
+        page_notes(c, pg, style); c.showPage(); pg += 1
+
+    # sanity check
+    rendered = pg - 1
+    assert rendered == TOTAL_PAGES, \
+        f'Page count mismatch: rendered {rendered}, expected {TOTAL_PAGES}'
+
+    c.save()
+    size_mb = os.path.getsize(output_path) / 1_048_576
+    print(f'  ✓  Saved  ({rendered} pages, {size_mb:.1f} MB)')
+    return output_path
+
+
+# ─────────────────────────────────────────────────────────────
 # QUICK SELF-TEST
 # ─────────────────────────────────────────────────────────────
 if __name__ == '__main__':
     print('=' * 60)
-    print('Pflege Planer — KDP Generator  (weekly module test)')
+    print('Pflege Planer — KDP Generator  (full interior)')
     print('=' * 60)
     setup_fonts()
     os.makedirs('output', exist_ok=True)
+
+    # ── FULL INTERIOR ─────────────────────────────────────────
+    generate_interior()
+    print()
 
     # ── back-matter test ─────────────────────────────────────
     out = 'output/test_backmatter.pdf'
