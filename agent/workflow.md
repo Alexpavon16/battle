@@ -37,22 +37,22 @@ Las 4 escenas son fijas e inamovibles:
 ESCENA 1 — HOOK (0-8 seg)
   Objetivo: Detener el scroll. Sorpresa o identificación inmediata.
   Acción: Reacción impactante / situación relatable / resultado visible de golpe
-  Audio por defecto: VOZ EN OFF (la persona reacciona, no habla a cámara)
+  Audio: DECISIÓN CREATIVA — puede ser VOZ EN OFF o LABIOS
 
 ESCENA 2 — PROBLEMA (8-17 seg)
   Objetivo: Empatía. El espectador se identifica con el pain point.
   Acción: Expresión de frustración / demostración visual del problema
-  Audio por defecto: VOZ EN OFF o LABIOS si la persona mira a cámara
+  Audio: DECISIÓN CREATIVA — puede ser VOZ EN OFF o LABIOS
 
 ESCENA 3 — SOLUCIÓN + BENEFICIO (17-26 seg)
   Objetivo: Presentar el producto y mostrar el resultado en una sola escena.
   Acción: Uso real del producto → resultado tangible visible
-  Audio por defecto: VOZ EN OFF (la persona usa el producto)
+  Audio: DECISIÓN CREATIVA — puede ser VOZ EN OFF o LABIOS
 
 ESCENA 4 — CTA (26-35 seg)
   Objetivo: Mover a la acción. Cierre con urgencia o confianza.
   Acción: Mirada directa a cámara + producto en mano + gesto de señalar/recomendar
-  Audio por defecto: LABIOS (la persona habla directamente a cámara)
+  Audio: DECISIÓN CREATIVA — puede ser VOZ EN OFF o LABIOS
 ```
 
 ---
@@ -63,10 +63,30 @@ Para cada escena decide el tipo de audio y escribe el texto correspondiente.
 
 ### Tipos de audio posibles
 
-| Tipo | Descripción | Cuándo usarlo |
-|------|-------------|---------------|
-| **VOZ EN OFF** | La persona actúa/reacciona. La voz se graba por separado y se añade en montaje. Los labios no se mueven en el vídeo. | Escenas de acción, demostración, reacción emocional |
-| **LABIOS** | La persona habla directamente a cámara. Kling anima los labios moviéndose. La voz se añade en montaje sincronizada. | Escenas donde la persona mira a cámara y se dirige al espectador |
+| Tipo | Descripción |
+|------|-------------|
+| **VOZ EN OFF** | La persona actúa/reacciona. La voz se graba por separado y se añade en montaje. Los labios no se mueven en el vídeo. |
+| **LABIOS** | La persona habla directamente a cámara. Kling anima los labios moviéndose. La voz se añade en montaje sincronizada. |
+
+### Criterio de decisión por escena
+
+Para cada escena evalúa qué opción genera mayor impacto narrativo:
+
+**Usa LABIOS cuando:**
+- La persona mira directamente a cámara en esa escena
+- El guión es una frase corta y directa que gana fuerza dicha en primera persona visible
+- Quieres crear conexión emocional inmediata (la cara que habla engancha más)
+- El hook es una frase de impacto dicha mirando al espectador ("esto me cambió la vida")
+- La solución o el CTA gana credibilidad con la persona explicándolo en cámara
+
+**Usa VOZ EN OFF cuando:**
+- La persona está haciendo algo con las manos (aplicar, usar, mostrar)
+- La acción visual es lo más importante y los labios moviéndose distraerían
+- El encuadre no incluye la cara completa (close-up de manos, producto, detalle)
+- La emoción se transmite mejor con expresión facial sin habla (shock, sorpresa, alivio)
+- Quieres combinar narración con acción simultánea
+
+**No hay regla fija por escena** — decide lo que funcione mejor narrativamente para ese vídeo concreto.
 
 ### Reglas del guión
 

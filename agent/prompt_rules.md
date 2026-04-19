@@ -103,26 +103,23 @@ Cuando la escena es **VOZ EN OFF**, NO mencionar labios ni habla en el prompt de
 
 ### Arquetipos de guión por escena
 
-**ESCENA 1 — HOOK (impacto sin contexto)**
-- "Espera, esto no puede ser real..."
-- "Llevas años usando lo incorrecto para [problema]"
-- "¿Por qué nadie me contó esto antes?"
-- "No me lo puedo creer, mira esto."
+Cualquier escena puede ser LABIOS o VOZ EN OFF. Elige el tipo que más impacto narrativo genere.
 
-**ESCENA 2 — PROBLEMA (empatía directa)**
-- "Llevaba [tiempo] con [problema] y probé de todo."
-- "Nada funcionaba, hasta que..."
-- "Si tienes [problema], esto es para ti."
+**ESCENA 1 — HOOK**
+- LABIOS: "Espera, esto no puede ser real..." / "¿Por qué nadie me contó esto antes?" / "Esto me cambió todo."
+- VOZ EN OFF: "Llevas años usando lo incorrecto para [problema]" / "Lo que estás a punto de ver..."
 
-**ESCENA 3 — SOLUCIÓN (demostración natural)**
-- "Solo con esto, en [tiempo], mira el resultado."
-- "Lo uso así, y fíjate lo que pasa."
-- "No me lo esperaba, pero funciona."
+**ESCENA 2 — PROBLEMA**
+- LABIOS: "Llevaba meses con [problema] y probé absolutamente todo." / "Nada me funcionaba, nada."
+- VOZ EN OFF: narración mientras se muestra el problema visualmente — más impacto si el encuadre es close-up de manos o piel
 
-**ESCENA 4 — CTA (directo y personal)**
-- "Si quieres probarlo, el link está abajo."
-- "Lo puse en la bio, te va a flipar."
-- "Pruébalo tú mismo, yo ya no lo cambio por nada."
+**ESCENA 3 — SOLUCIÓN + BENEFICIO**
+- LABIOS: "Empecé a usar esto y mira lo que pasó." / "Solo necesitas esto, te lo juro."
+- VOZ EN OFF: narración mientras aplica o usa el producto — recomendado si la acción visual es el foco
+
+**ESCENA 4 — CTA**
+- LABIOS: "El link está abajo. Yo ya no lo cambio por nada." / "Pruébalo tú mismo."
+- VOZ EN OFF: si el encuadre muestra producto en primer plano con la persona de fondo
 
 ---
 
