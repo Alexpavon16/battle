@@ -4,7 +4,9 @@
 
 ### Estructura base
 ```
-[PERSONA], [ACCIÓN EN FRAME], [PRODUCTO], [ENTORNO], [LUZ], [ENCUADRE], photorealistic UGC aesthetic, handheld camera feel, candid moment, 8K, natural skin texture, no filters, 9:16
+[PERSONA], [ACCIÓN EN FRAME], [PRODUCTO si aplica], [ENTORNO], [LUZ], [ENCUADRE],
+photorealistic, UGC aesthetic, handheld camera feel, candid, authentic,
+8K, natural skin texture, no filters, aspect ratio 9:16
 ```
 
 ### Encuadres UGC más efectivos
@@ -35,46 +37,60 @@
 
 ## Kling 3.0 — Reglas de Vídeo
 
-### Movimientos de cámara recomendados
+> Kling anima desde 1 sola imagen START. El prompt debe describir el estado inicial + el movimiento que ocurre.
+
+### Estilo de cámara — se deduce de la imagen de referencia
+
+**NO uses handheld por defecto.** Analiza la imagen de referencia y elige:
+
+| Si la referencia muestra... | Estilo de cámara a usar |
+|-----------------------------|-------------------------|
+| Selfie / cámara frontal | `selfie-style front camera, slight tilt` |
+| Encuadre limpio exterior / luz natural | `static camera, steady frame` |
+| Ambiente íntimo casual en interior | `subtle handheld, slight natural movement` |
+| Plano de producto sobre superficie | `static overhead shot` o `static table-level shot` |
+| Persona en movimiento / outdoor dinámico | `smooth tracking follow shot` |
+| Plano cenital / flat lay | `static top-down camera` |
+
+### Movimientos durante el clip (independientes del tipo de cámara)
 | Movimiento | Efecto | Cuándo |
 |------------|--------|--------|
-| `subtle handheld shake` | Autenticidad máxima | Hook, reacción |
 | `slow push in toward face` | Tensión, emoción | Problema, reacción |
 | `rack focus from background to product` | Revelar producto | Solución |
-| `static camera, subject moves` | Limpieza, claridad | Demostración |
+| `subject moves naturally in frame` | Limpieza, claridad | Demostración |
 | `slow pan following hand movement` | Seguir acción | Beneficio |
 | `slight tilt up` | Expectativa, CTA | CTA final |
 
 ### Verbos de acción para prompts Kling
-- Para persona: `reaches for`, `holds up`, `turns toward camera`, `looks down at`, `smiles while`, `picks up`, `applies`, `opens`
-- Para producto: `is revealed`, `comes into frame`, `fills the frame`, `is held close`, `is shown in detail`
+- Para persona: `reaches for`, `holds up`, `turns toward camera`, `looks down at`, `smiles while`, `picks up`, `applies`, `opens`, `points at`
+- Para producto: `comes into frame`, `fills the frame`, `is held close`, `is shown in detail`
 
 ### Estructura prompt Kling (orden estricto)
-1. Sujeto principal + acción de inicio
-2. Transición / movimiento central
-3. Estado final del frame
-4. Movimiento de cámara
-5. Luz y ambiente
-6. Tags de estilo: `UGC style, authentic, vertical 9:16, no audio, no music, no text`
+1. Sujeto principal + estado del frame START
+2. Movimiento/acción que ocurre en el clip
+3. Movimiento de cámara
+4. Luz y ambiente
+5. Tags finales: `UGC style, authentic, vertical 9:16, no audio, no music, no text overlay`
 
 ### Longitud ideal
-- Mínimo: 50 palabras
+- Mínimo: 60 palabras
 - Máximo: 120 palabras
 - Óptimo: 80-100 palabras
 
 ---
 
-## Coherencia Visual entre Escenas
+## Coherencia Visual entre las 4 Escenas
 
 Para mantener al mismo personaje en todas las escenas:
-1. Describe la persona con exactamente las mismas palabras en los 12 prompts de imagen
-2. Mantén el mismo entorno o usa una paleta de colores consistente
-3. El producto debe tener la misma descripción visual en todos los prompts
-4. Usa el mismo seed en Nano Banana para las imágenes de la misma escena
+1. Describe la persona con exactamente las mismas palabras en los 4 prompts de imagen
+2. Mantén el mismo entorno o paleta de colores consistente
+3. El producto debe tener la misma descripción visual en todos los prompts donde aparece
+4. Usa el mismo seed base en Nano Banana
+5. El estilo de cámara debe ser coherente entre escenas salvo cambio narrativo justificado
 
 ### Descripción de persona — plantilla
 ```
-[género] [edad estimada, ej: "mid-20s"], [tono de piel], [color y largo de cabello], 
+[género] [edad estimada, ej: "mid-20s"], [tono de piel], [color y largo de cabello],
 [ropa: color + tipo de prenda], [rasgo distintivo si hay alguno en la referencia]
 ```
 
@@ -82,9 +98,7 @@ Ejemplo: `woman mid-20s, warm olive skin, long dark wavy hair, wearing oversized
 
 ---
 
-## Tipos de Hook más efectivos para UGC
-
-Usa estos arquetipos para la Escena 1:
+## Tipos de Hook más efectivos para UGC (Escena 1)
 
 | Arquetipo | Descripción | Ejemplo de acción |
 |-----------|-------------|-------------------|
@@ -92,4 +106,16 @@ Usa estos arquetipos para la Escena 1:
 | **Before/After implícito** | Mostrar el resultado final primero | Primer plano de resultado visible en persona |
 | **Pregunta visual** | La imagen plantea una pregunta | Persona confundida frente a dos opciones |
 | **Demostración extrema** | El producto hace algo sorprendente | Close-up de acción llamativa del producto |
-| **Relatable moment** | Situación cotidiana con la que todos se identifican | Persona en situación frustrante reconocible |
+| **Relatable moment** | Situación cotidiana reconocible | Persona en situación frustrante del día a día |
+
+---
+
+## Checklist antes de entregar el output
+
+- [ ] Exactamente 4 escenas
+- [ ] 4 prompts de imagen (solo START, sin END)
+- [ ] 4 prompts de vídeo Kling 3.0
+- [ ] Descripción de persona idéntica en los 4 prompts de imagen
+- [ ] Todos los prompts en inglés
+- [ ] Todos los prompts de vídeo terminan con `no audio, no music, no text overlay`
+- [ ] Tabla de producción con orden de generación

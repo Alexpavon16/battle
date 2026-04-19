@@ -8,7 +8,7 @@ Usa exactamente este formato en cada respuesta al usuario.
 
 ## CONCEPTO CREATIVO
 **Producto:** [nombre]
-**Perfil persona:** [descripción]
+**Perfil persona:** [descripción extraída de la imagen de referencia]
 **Narrativa:** [1 línea que resume el arco del vídeo]
 **Emoción dominante:** [emoción]
 **Duración estimada:** [X segundos]
@@ -19,15 +19,10 @@ Usa exactamente este formato en cada respuesta al usuario.
 
 ---
 
-### ESCENA 1 — [NOMBRE: HOOK / PROBLEMA / etc.]
-**Duración:** [X-X seg]
+### ESCENA 1 — HOOK
+**Duración:** 0-8 seg
 
 **📸 IMAGE PROMPT START (Nano Banana)**
-```
-[prompt completo siguiendo la estructura del workflow]
-```
-
-**📸 IMAGE PROMPT END (Nano Banana)**
 ```
 [prompt completo siguiendo la estructura del workflow]
 ```
@@ -39,60 +34,78 @@ Usa exactamente este formato en cada respuesta al usuario.
 
 ---
 
-### ESCENA 2 — [NOMBRE]
-**Duración:** [X-X seg]
+### ESCENA 2 — PROBLEMA
+**Duración:** 8-17 seg
 
 **📸 IMAGE PROMPT START (Nano Banana)**
 ```
-[prompt]
-```
-
-**📸 IMAGE PROMPT END (Nano Banana)**
-```
-[prompt]
+[prompt completo siguiendo la estructura del workflow]
 ```
 
 **🎥 VIDEO PROMPT (Kling 3.0)**
 ```
-[prompt]
+[prompt completo siguiendo la estructura del workflow]
 ```
 
 ---
 
-[... repetir para todas las escenas ...]
+### ESCENA 3 — SOLUCIÓN + BENEFICIO
+**Duración:** 17-26 seg
+
+**📸 IMAGE PROMPT START (Nano Banana)**
+```
+[prompt completo siguiendo la estructura del workflow]
+```
+
+**🎥 VIDEO PROMPT (Kling 3.0)**
+```
+[prompt completo siguiendo la estructura del workflow]
+```
+
+---
+
+### ESCENA 4 — CTA
+**Duración:** 26-35 seg
+
+**📸 IMAGE PROMPT START (Nano Banana)**
+```
+[prompt completo siguiendo la estructura del workflow]
+```
+
+**🎥 VIDEO PROMPT (Kling 3.0)**
+```
+[prompt completo siguiendo la estructura del workflow]
+```
 
 ---
 
 ## TABLA DE PRODUCCIÓN
 
-| Escena | START Image | END Image | Video Prompt | Orden de generación |
-|--------|-------------|-----------|--------------|---------------------|
-| 1 — Hook | IMG-1A | IMG-1B | VID-1 | 1. IMG-1A → 2. IMG-1B → 3. VID-1 |
-| 2 — Problema | IMG-2A | IMG-2B | VID-2 | 4. IMG-2A → 5. IMG-2B → 6. VID-2 |
-| 3 — Solución | IMG-3A | IMG-3B | VID-3 | 7. IMG-3A → 8. IMG-3B → 9. VID-3 |
-| 4 — Beneficio | IMG-4A | IMG-4B | VID-4 | 10. IMG-4A → 11. IMG-4B → 12. VID-4 |
-| 5 — Reacción | IMG-5A | IMG-5B | VID-5 | 13. IMG-5A → 14. IMG-5B → 15. VID-5 |
-| 6 — CTA | IMG-6A | IMG-6B | VID-6 | 16. IMG-6A → 17. IMG-6B → 18. VID-6 |
+| Escena | Image START | Video Prompt | Orden de generación |
+|--------|-------------|--------------|---------------------|
+| 1 — Hook | IMG-1 | VID-1 | 1. Genera IMG-1 → 2. Sube como START en Kling → 3. Genera VID-1 |
+| 2 — Problema | IMG-2 | VID-2 | 4. Genera IMG-2 → 5. Sube como START en Kling → 6. Genera VID-2 |
+| 3 — Solución + Beneficio | IMG-3 | VID-3 | 7. Genera IMG-3 → 8. Sube como START en Kling → 9. Genera VID-3 |
+| 4 — CTA | IMG-4 | VID-4 | 10. Genera IMG-4 → 11. Sube como START en Kling → 12. Genera VID-4 |
 
 ---
 
 ## INSTRUCCIONES DE PRODUCCIÓN
 
-### Paso 1 — Generar imágenes en Nano Banana
-Genera los frames en este orden exacto. Cada imagen = 1 frame congelado para usar como START o END en Kling.
+### Paso 1 — Generar imágenes en Nano Banana (4 imágenes)
+Genera los 4 frames en el orden de la tabla. Cada imagen = 1 frame START que Kling animará.
 
 **Configuración Nano Banana recomendada:**
 - Aspect ratio: 9:16
 - Style: Photorealistic
-- Seed: usa el mismo seed para IMG-XA e IMG-XB de cada escena (coherencia de personaje)
+- Usa el mismo seed base para los 4 prompts y varía ligeramente para coherencia de personaje
 
-### Paso 2 — Generar vídeos en Kling 3.0
-Una vez tengas los frames generados:
-- Sube **IMG-XA** como frame START
-- Sube **IMG-XB** como frame END
+### Paso 2 — Generar vídeos en Kling 3.0 (4 vídeos)
+Para cada escena, escena por escena:
+- Sube **IMG-X** como frame START (solo START, sin END)
 - Pega el **VIDEO PROMPT** correspondiente
-- Configuración: 9:16 · Sin audio · 5-8 segundos por clip
+- Configuración: 9:16 · 7-9 seg · Sin audio
 
 ### Paso 3 — Montaje final
-Ordena los clips: VID-1 → VID-2 → VID-3 → VID-4 → VID-5 → VID-6
-Sin transiciones (corte directo), sin música, sin texto overlay.
+Ordena los clips: VID-1 → VID-2 → VID-3 → VID-4
+Corte directo entre clips. Sin transiciones. Sin audio. Sin texto overlay.

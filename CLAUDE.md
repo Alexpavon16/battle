@@ -19,8 +19,8 @@ Cuando el usuario diga **"créame"** seguido de cualquier descripción, o cuando
 - Generación de vídeo siempre en **Kling 3.0**
 - Generación de imágenes (frames) siempre en **Nano Banana**
 - **Sin audio ni música** en ningún clip
-- Cada vídeo se compone de **4 a 6 escenas**
-- Cada escena = 1 imagen START + 1 imagen END + 1 prompt de vídeo Kling
-- La suma total del vídeo debe ser **30-45 segundos** (clips de 5-8 seg cada uno)
+- Cada vídeo se compone **siempre de exactamente 4 escenas**
+- Cada escena = **1 imagen START** + 1 prompt de vídeo Kling (sin imagen END)
+- La suma total del vídeo debe ser **28-35 segundos** (clips de 7-9 seg cada uno)
 - Estilo siempre: **UGC realista, cámara en mano, iluminación natural**
 - El output siempre sigue la estructura definida en `agent/output_template.md`
