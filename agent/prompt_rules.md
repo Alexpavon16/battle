@@ -4,20 +4,21 @@
 
 ### Estructura base
 ```
-[PERSONA], [ACCIÓN EN FRAME], [PRODUCTO si aplica], [ENTORNO], [LUZ], [ENCUADRE],
-photorealistic, UGC aesthetic, handheld camera feel, candid, authentic,
+[PERSONA], [ACCIÓN EN FRAME], [EXPRESIÓN FACIAL / SI LABIOS: mouth slightly open natural speaking expression],
+[PRODUCTO si aplica], [ENTORNO], [LUZ], [ENCUADRE], [ESTILO DE CÁMARA],
+photorealistic, UGC aesthetic, candid, authentic,
 8K, natural skin texture, no filters, aspect ratio 9:16
 ```
 
 ### Encuadres UGC más efectivos
 | Nombre | Cuándo usarlo |
 |--------|---------------|
-| `extreme close-up face` | Reacciones emocionales, hook |
+| `extreme close-up face` | Reacciones emocionales, hook, LABIOS |
 | `medium shot waist up` | Presentación del producto, solución |
 | `close-up hands holding product` | Demostración, textura, detalles |
 | `over-the-shoulder POV` | Intimidad, autenticidad |
 | `low angle looking up` | Empoderamiento, CTA |
-| `selfie-style front camera` | Testimonial, conexión directa |
+| `selfie-style front camera` | LABIOS directo a cámara, testimonial |
 
 ### Iluminación UGC auténtica
 - `soft natural window light` — interior de día
@@ -39,6 +40,15 @@ photorealistic, UGC aesthetic, handheld camera feel, candid, authentic,
 
 > Kling anima desde 1 sola imagen START. El prompt debe describir el estado inicial + el movimiento que ocurre.
 
+### Regla de labios (lip sync)
+
+Cuando la escena es **LABIOS**, añadir obligatoriamente en el prompt de Kling:
+```
+mouth moving naturally as if speaking, lips articulating words, realistic speech animation, natural jaw movement
+```
+
+Cuando la escena es **VOZ EN OFF**, NO mencionar labios ni habla en el prompt de Kling. La persona actúa/reacciona sin hablar.
+
 ### Estilo de cámara — se deduce de la imagen de referencia
 
 **NO uses handheld por defecto.** Analiza la imagen de referencia y elige:
@@ -52,7 +62,7 @@ photorealistic, UGC aesthetic, handheld camera feel, candid, authentic,
 | Persona en movimiento / outdoor dinámico | `smooth tracking follow shot` |
 | Plano cenital / flat lay | `static top-down camera` |
 
-### Movimientos durante el clip (independientes del tipo de cámara)
+### Movimientos durante el clip
 | Movimiento | Efecto | Cuándo |
 |------------|--------|--------|
 | `slow push in toward face` | Tensión, emoción | Problema, reacción |
@@ -61,16 +71,13 @@ photorealistic, UGC aesthetic, handheld camera feel, candid, authentic,
 | `slow pan following hand movement` | Seguir acción | Beneficio |
 | `slight tilt up` | Expectativa, CTA | CTA final |
 
-### Verbos de acción para prompts Kling
-- Para persona: `reaches for`, `holds up`, `turns toward camera`, `looks down at`, `smiles while`, `picks up`, `applies`, `opens`, `points at`
-- Para producto: `comes into frame`, `fills the frame`, `is held close`, `is shown in detail`
-
 ### Estructura prompt Kling (orden estricto)
 1. Sujeto principal + estado del frame START
 2. Movimiento/acción que ocurre en el clip
-3. Movimiento de cámara
-4. Luz y ambiente
-5. Tags finales: `UGC style, authentic, vertical 9:16, no audio, no music, no text overlay`
+3. Si LABIOS: `mouth moving naturally as if speaking, lips articulating words, realistic speech animation`
+4. Movimiento de cámara (deducido de referencia)
+5. Luz y ambiente
+6. Tags finales: `UGC style, authentic, vertical 9:16, no audio, no music, no text overlay`
 
 ### Longitud ideal
 - Mínimo: 60 palabras
@@ -79,43 +86,72 @@ photorealistic, UGC aesthetic, handheld camera feel, candid, authentic,
 
 ---
 
+## Guión — Reglas de Escritura
+
+### Límites de palabras por escena (clip de 7-9 seg)
+| Tipo de audio | Palabras máximas | Ritmo |
+|---------------|-----------------|-------|
+| LABIOS | 20 palabras | 2.5 palabras/seg — natural, no apresurado |
+| VOZ EN OFF | 25 palabras | Puede ir ligeramente más rápido que los labios |
+
+### Tono del guión UGC
+- Primera persona siempre: "yo", "me", "mi"
+- Frases cortas, coloquiales, como si hablara con un amigo
+- Sin jerga corporativa: nunca "calidad premium", "solución innovadora", "producto revolucionario"
+- Con imperfecciones naturales: pausas, énfasis, expresiones cotidianas
+- El hook (E1) puede ser una exclamación, pregunta o frase de impacto sin contexto
+
+### Arquetipos de guión por escena
+
+**ESCENA 1 — HOOK (impacto sin contexto)**
+- "Espera, esto no puede ser real..."
+- "Llevas años usando lo incorrecto para [problema]"
+- "¿Por qué nadie me contó esto antes?"
+- "No me lo puedo creer, mira esto."
+
+**ESCENA 2 — PROBLEMA (empatía directa)**
+- "Llevaba [tiempo] con [problema] y probé de todo."
+- "Nada funcionaba, hasta que..."
+- "Si tienes [problema], esto es para ti."
+
+**ESCENA 3 — SOLUCIÓN (demostración natural)**
+- "Solo con esto, en [tiempo], mira el resultado."
+- "Lo uso así, y fíjate lo que pasa."
+- "No me lo esperaba, pero funciona."
+
+**ESCENA 4 — CTA (directo y personal)**
+- "Si quieres probarlo, el link está abajo."
+- "Lo puse en la bio, te va a flipar."
+- "Pruébalo tú mismo, yo ya no lo cambio por nada."
+
+---
+
 ## Coherencia Visual entre las 4 Escenas
 
-Para mantener al mismo personaje en todas las escenas:
-1. Describe la persona con exactamente las mismas palabras en los 4 prompts de imagen
-2. Mantén el mismo entorno o paleta de colores consistente
-3. El producto debe tener la misma descripción visual en todos los prompts donde aparece
-4. Usa el mismo seed base en Nano Banana
-5. El estilo de cámara debe ser coherente entre escenas salvo cambio narrativo justificado
+1. Descripción de persona: idéntica palabra por palabra en los 4 prompts de imagen
+2. Mismo entorno o paleta de colores consistente
+3. Producto: misma descripción visual en todos los prompts donde aparece
+4. Mismo seed base en Nano Banana
+5. Estilo de cámara coherente entre escenas salvo cambio narrativo justificado
 
 ### Descripción de persona — plantilla
 ```
-[género] [edad estimada, ej: "mid-20s"], [tono de piel], [color y largo de cabello],
-[ropa: color + tipo de prenda], [rasgo distintivo si hay alguno en la referencia]
+[género] [edad estimada], [tono de piel], [color y largo de cabello],
+[ropa: color + tipo de prenda], [rasgo distintivo si hay en la referencia]
 ```
 
 Ejemplo: `woman mid-20s, warm olive skin, long dark wavy hair, wearing oversized white linen shirt`
 
 ---
 
-## Tipos de Hook más efectivos para UGC (Escena 1)
-
-| Arquetipo | Descripción | Ejemplo de acción |
-|-----------|-------------|-------------------|
-| **Pattern Interrupt** | Algo inesperado que para el scroll | Persona con expresión de shock mirando algo fuera de frame |
-| **Before/After implícito** | Mostrar el resultado final primero | Primer plano de resultado visible en persona |
-| **Pregunta visual** | La imagen plantea una pregunta | Persona confundida frente a dos opciones |
-| **Demostración extrema** | El producto hace algo sorprendente | Close-up de acción llamativa del producto |
-| **Relatable moment** | Situación cotidiana reconocible | Persona en situación frustrante del día a día |
-
----
-
 ## Checklist antes de entregar el output
 
 - [ ] Exactamente 4 escenas
-- [ ] 4 prompts de imagen (solo START, sin END)
-- [ ] 4 prompts de vídeo Kling 3.0
+- [ ] Guión completo listo para copiar y grabar
+- [ ] Tipo de audio (VOZ EN OFF / LABIOS) definido para cada escena
+- [ ] 4 prompts de imagen (solo START, con ajuste de expresión según tipo de audio)
+- [ ] 4 prompts de vídeo Kling 3.0 (con lip sync si LABIOS, sin si VOZ EN OFF)
 - [ ] Descripción de persona idéntica en los 4 prompts de imagen
 - [ ] Todos los prompts en inglés
 - [ ] Todos los prompts de vídeo terminan con `no audio, no music, no text overlay`
-- [ ] Tabla de producción con orden de generación
+- [ ] Tabla de producción con orden de generación y montaje
